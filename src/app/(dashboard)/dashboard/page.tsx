@@ -282,7 +282,7 @@ export default function DashboardPage() {
               animate={{ opacity: 1, y: 0 }}
               className="flex gap-3 items-start text-sm text-muted-foreground/60 italic max-w-lg bg-muted/20 p-4 rounded-2xl border border-border/40"
             >
-              <QuoteIcon className="w-5 h-5 mt-1 flex-shrink-0 opacity-40 text-primary" />
+              <QuoteIcon className="w-5 h-5 mt-1 flex-shrink-0 opacity-42 text-primary" />
               <p className="leading-relaxed">"{quote.content}" — <span className="not-italic font-bold text-muted-foreground/80">{quote.author}</span></p>
             </motion.div>
           )}
