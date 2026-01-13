@@ -206,7 +206,7 @@ export function AddHabitModal({ isOpen, onClose, onAdd }: AddHabitModalProps) {
           <div className="flex gap-4 pt-4">
             <Button
               type="submit"
-              className="flex-1 h-14 rounded-full text-lg shadow-xl shadow-primary/10 hover:shadow-2xl hover:shadow-primary/20 transition-all hover:translate-y-[-2px]"
+              className="flex-1 h-14 rounded-full text-lg shadow-xl shadow-primary/10 hover:shadow-2xl hover:shadow-primary/20 transition-all hover:-translate-y-0.5"
             >
               Start Ritual
             </Button>
