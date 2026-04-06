@@ -21,7 +21,7 @@
 
 ## Screenshots
 
-> _Screenshots coming soon — or [try the live demo](https://habit-hero.vercel.app)_
+> _Screenshots coming soon — or [try the live demo](https://habher.vercel.app/)_
 
 ---
 
@@ -188,6 +188,6 @@ Please follow the existing code style and keep PRs focused on a single concern.
 <div align="center">
   <p>Built with passion by <strong>Shitanshu</strong></p>
   <p>
-    <a href="https://habit-hero.vercel.app">habit-hero.vercel.app</a>
+    <a href="https://habher.vercel.app/">habit-hero.vercel.app</a>
   </p>
 </div>
