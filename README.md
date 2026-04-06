@@ -185,14 +185,8 @@ Please follow the existing code style and keep PRs focused on a single concern.
 
 ---
 
-## License
-
-This project is licensed under the [MIT License](LICENSE).
-
----
-
 <div align="center">
-  <p>Built with passion by <strong>Om</strong></p>
+  <p>Built with passion by <strong>Shitanshu</strong></p>
   <p>
     <a href="https://habit-hero.vercel.app">habit-hero.vercel.app</a>
   </p>
