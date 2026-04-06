@@ -3,7 +3,8 @@
 import { useState, useEffect } from 'react';
 import { Plus, Trash2, Edit2, Target } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { supabase } from '@/lib/supabase';
+import { db } from '@/firebase/firebaseConfig';
+import { collection, doc, addDoc, updateDoc, deleteDoc, query, where, orderBy, getDocs } from 'firebase/firestore';
 import { HabitCard } from '@/components/HabitCard';
 import { AddHabitModal } from '@/components/AddHabitModal';
 import { HabitData, calculateStreak } from '@/utils/streakUtils';
@@ -31,15 +32,16 @@ export default function HabitsPage() {
 
   const fetchHabits = async () => {
     if (!user) return;
-    const { data, error } = await supabase
-      .from('habits')
-      .select('*')
-      .eq('user_id', user.id)
-      .order('created_at', { ascending: false });
-
-    if (!error && data) {
-      setHabits(data.map(h => ({
-        id: h.id,
+    const q = query(
+      collection(db, 'habits'),
+      where('user_id', '==', user.uid),
+      orderBy('created_at', 'desc')
+    );
+    const snapshot = await getDocs(q);
+    setHabits(snapshot.docs.map(d => {
+      const h = d.data();
+      return {
+        id: d.id,
         name: h.name,
         icon: h.icon,
         category: h.category,
@@ -54,8 +56,8 @@ export default function HabitsPage() {
         lastCompletedDate: h.last_completed_date,
         completionDates: h.completion_dates || [],
         createdAt: h.created_at,
-      })));
-    }
+      } as HabitData;
+    }));
     setLoading(false);
   };
 
@@ -69,27 +71,28 @@ export default function HabitsPage() {
       return;
     }
     
-    const insertData = {
-      user_id: user.id,
-      name: habit.name,
-      icon: habit.icon,
-      category: habit.category,
-      goal: habit.goal,
-      frequency: habit.frequency,
-      frequency_days: habit.frequencyDays,
-      start_date: habit.startDate,
-      color: habit.color,
-      order: habits.length,
-    };
-    
-    const { data, error } = await supabase.from('habits').insert(insertData).select();
-    
-    if (error) {
-      toast.error('Failed to add ritual: ' + error.message);
-      console.error('Add habit error:', error);
-    } else {
+    try {
+      await addDoc(collection(db, 'habits'), {
+        user_id: user.uid,
+        name: habit.name,
+        icon: habit.icon,
+        category: habit.category,
+        goal: habit.goal,
+        frequency: habit.frequency,
+        frequency_days: habit.frequencyDays,
+        start_date: habit.startDate,
+        color: habit.color,
+        order: habits.length,
+        current_streak: 0,
+        best_streak: 0,
+        completion_dates: [],
+        created_at: new Date().toISOString(),
+      });
       toast.success('Ritual added successfully');
       fetchHabits();
+    } catch (error) {
+      toast.error('Failed to add ritual');
+      console.error('Add habit error:', error);
     }
   };
 
@@ -110,22 +113,18 @@ export default function HabitsPage() {
 
     const { currentStreak, bestStreak } = calculateStreak(habit, newCompletionDates);
 
-    await supabase
-      .from('habits')
-      .update({
-        completion_dates: newCompletionDates,
-        current_streak: currentStreak,
-        best_streak: bestStreak,
-        last_completed_date: isDone ? dateStr : (newCompletionDates.sort().reverse()[0] || null)
-      })
-      .eq('id', habitId);
-    
+    await updateDoc(doc(db, 'habits', habitId), {
+      completion_dates: newCompletionDates,
+      current_streak: currentStreak,
+      best_streak: bestStreak,
+      last_completed_date: isDone ? dateStr : (newCompletionDates.sort().reverse()[0] || null),
+    });
     fetchHabits();
   };
 
   const handleDeleteHabit = async (habitId: string) => {
     if (!user) return;
-    await supabase.from('habits').delete().eq('id', habitId);
+    await deleteDoc(doc(db, 'habits', habitId));
     fetchHabits();
     setDeleteHabitId(null);
   };

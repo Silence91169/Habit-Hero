@@ -1,8 +1,18 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
-import { User, Session } from '@supabase/supabase-js';
-import { supabase } from '@/lib/supabase';
+import { User } from 'firebase/auth';
+import {
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  signOut,
+  signInWithPopup,
+  sendPasswordResetEmail,
+  onAuthStateChanged,
+  GithubAuthProvider,
+} from 'firebase/auth';
+import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
+import { auth, db, googleProvider } from '@/firebase/firebaseConfig';
 
 interface UserData {
   id: string;
@@ -14,158 +24,135 @@ interface UserData {
 
 interface AuthContextType {
   user: User | null;
-  session: Session | null;
+  session: null;
   userData: UserData | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
   signup: (email: string, password: string, username: string) => Promise<void>;
   logout: () => Promise<void>;
   loginWithGoogle: () => Promise<void>;
+  loginWithGitHub: () => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
   updateUsername: (username: string) => Promise<void>;
-    updateUserPhoto: (photoURL: string) => Promise<void>;
-    updateProfile: (data: Partial<UserData & { date_of_birth?: string; height?: number; weight?: number }>) => Promise<void>;
-  }
-
+  updateUserPhoto: (photoURL: string) => Promise<void>;
+  updateProfile: (data: Partial<UserData & { date_of_birth?: string; height?: number; weight?: number }>) => Promise<void>;
+}
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [session, setSession] = useState<Session | null>(null);
   const [userData, setUserData] = useState<UserData | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      if (session?.user) {
-        fetchUserData(session.user.id);
-      }
-      setLoading(false);
-    });
+  const fetchUserData = async (userId: string) => {
+    const ref = doc(db, 'profiles', userId);
+    const snap = await getDoc(ref);
+    if (snap.exists()) {
+      setUserData(snap.data() as UserData);
+    }
+  };
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      if (session?.user) {
-        fetchUserData(session.user.id);
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      setUser(firebaseUser);
+      if (firebaseUser) {
+        await fetchUserData(firebaseUser.uid);
       } else {
         setUserData(null);
       }
       setLoading(false);
     });
 
-    return () => subscription.unsubscribe();
+    return () => unsubscribe();
   }, []);
 
-  const fetchUserData = async (userId: string) => {
-    const { data } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', userId)
-      .single();
-    
-    if (data) {
-      setUserData(data as UserData);
-    }
-  };
-
   const login = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) throw error;
+    await signInWithEmailAndPassword(auth, email, password);
   };
 
   const signup = async (email: string, password: string, username: string) => {
-    const { data, error } = await supabase.auth.signUp({ 
-      email, 
-      password,
-      options: {
-        data: { username }
-      }
-    });
-    if (error) throw error;
+    const { user: newUser } = await createUserWithEmailAndPassword(auth, email, password);
+    const newUserData: UserData = {
+      id: newUser.uid,
+      email: newUser.email ?? null,
+      username,
+      avatar_url: null,
+      created_at: new Date().toISOString(),
+    };
+    await setDoc(doc(db, 'profiles', newUser.uid), { ...newUserData, xp: 0, level: 1 });
+    setUserData(newUserData);
+  };
 
-    if (data.user) {
+  const logout = async () => {
+    await signOut(auth);
+    setUserData(null);
+    localStorage.clear();
+    window.location.href = '/login';
+  };
+
+  const createProfileIfMissing = async (firebaseUser: User) => {
+    const ref = doc(db, 'profiles', firebaseUser.uid);
+    const snap = await getDoc(ref);
+    if (!snap.exists()) {
       const newUserData: UserData = {
-        id: data.user.id,
-        email: data.user.email ?? null,
-        username,
-        avatar_url: null,
+        id: firebaseUser.uid,
+        email: firebaseUser.email ?? null,
+        username: firebaseUser.displayName ?? firebaseUser.email ?? '',
+        avatar_url: firebaseUser.photoURL ?? null,
         created_at: new Date().toISOString(),
       };
-      
-      await supabase.from('profiles').upsert(newUserData);
+      await setDoc(ref, { ...newUserData, xp: 0, level: 1 });
       setUserData(newUserData);
+    } else {
+      setUserData(snap.data() as UserData);
     }
   };
 
-    const logout = async () => {
-      const { error } = await supabase.auth.signOut();
-      if (error) throw error;
-      setUserData(null);
-      localStorage.clear();
-      window.location.href = '/login';
-    };
-
   const loginWithGoogle = async () => {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: `${window.location.origin}/dashboard`
-      }
-    });
-    if (error) throw error;
+    const { user: firebaseUser } = await signInWithPopup(auth, googleProvider);
+    await createProfileIfMissing(firebaseUser);
+  };
+
+  const loginWithGitHub = async () => {
+    const githubProvider = new GithubAuthProvider();
+    const { user: firebaseUser } = await signInWithPopup(auth, githubProvider);
+    await createProfileIfMissing(firebaseUser);
   };
 
   const resetPassword = async (email: string) => {
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/reset-password`,
-    });
-    if (error) throw error;
+    await sendPasswordResetEmail(auth, email);
   };
 
   const updateUsername = async (username: string) => {
     if (!user) return;
-    const { error } = await supabase
-      .from('profiles')
-      .update({ username })
-      .eq('id', user.id);
-    if (error) throw error;
+    await updateDoc(doc(db, 'profiles', user.uid), { username });
     setUserData(prev => prev ? { ...prev, username } : null);
   };
 
   const updateUserPhoto = async (photoURL: string) => {
     if (!user) return;
-    const { error } = await supabase
-      .from('profiles')
-      .update({ avatar_url: photoURL })
-      .eq('id', user.id);
-    if (error) throw error;
+    await updateDoc(doc(db, 'profiles', user.uid), { avatar_url: photoURL });
     setUserData(prev => prev ? { ...prev, avatar_url: photoURL } : null);
   };
 
   const updateProfile = async (data: any) => {
     if (!user) return;
-    const { error } = await supabase
-      .from('profiles')
-      .update(data)
-      .eq('id', user.id);
-    if (error) throw error;
+    await updateDoc(doc(db, 'profiles', user.uid), data);
     setUserData(prev => prev ? { ...prev, ...data } : null);
   };
 
   return (
     <AuthContext.Provider value={{
       user,
-      session,
+      session: null,
       userData,
       loading,
       login,
       signup,
       logout,
       loginWithGoogle,
+      loginWithGitHub,
       resetPassword,
       updateUsername,
       updateUserPhoto,

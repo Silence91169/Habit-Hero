@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '@/context/AuthContext';
-import { supabase } from '@/lib/supabase';
+import { db } from '@/firebase/firebaseConfig';
+import { collection, getDocs, query, where } from 'firebase/firestore';
 import { HabitData, getWeeklyCompletions } from '@/utils/streakUtils';
 import { motion } from 'framer-motion';
 import { 
@@ -30,14 +31,15 @@ export default function AnalyticsPage() {
     async function fetchData() {
       if (!user) return;
       
-      const [habitsRes, tasksRes] = await Promise.all([
-        supabase.from('habits').select('*').eq('user_id', user.id),
-        supabase.from('tasks').select('completed_at, is_completed').eq('user_id', user.id)
+      const [habitsSnap, tasksSnap] = await Promise.all([
+        getDocs(query(collection(db, 'habits'), where('user_id', '==', user.uid))),
+        getDocs(query(collection(db, 'tasks'), where('user_id', '==', user.uid))),
       ]);
 
-      if (habitsRes.data) {
-        setHabits(habitsRes.data.map(h => ({
-          id: h.id,
+      setHabits(habitsSnap.docs.map(d => {
+        const h = d.data();
+        return {
+          id: d.id,
           name: h.name,
           icon: h.icon,
           category: h.category,
@@ -52,10 +54,10 @@ export default function AnalyticsPage() {
           lastCompletedDate: h.last_completed_date,
           completionDates: h.completion_dates || [],
           createdAt: h.created_at,
-        })));
-      }
+        } as HabitData;
+      }));
 
-      if (tasksRes.data) setTasks(tasksRes.data);
+      setTasks(tasksSnap.docs.map(d => d.data()));
       
       setLoading(false);
     }

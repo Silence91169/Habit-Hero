@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { supabase } from "@/lib/supabase";
+import { db } from "@/firebase/firebaseConfig";
+import { collection, getDocs, query, where } from 'firebase/firestore';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -39,13 +40,13 @@ export default function ProfilePage() {
   useEffect(() => {
     async function fetchData() {
       if (!user) return;
-      const [habitsRes, tasksRes] = await Promise.all([
-        supabase.from('habits').select('completion_dates').eq('user_id', user.id),
-        supabase.from('tasks').select('completed_at, is_completed').eq('user_id', user.id)
+      const [habitsSnap, tasksSnap] = await Promise.all([
+        getDocs(query(collection(db, 'habits'), where('user_id', '==', user.uid))),
+        getDocs(query(collection(db, 'tasks'), where('user_id', '==', user.uid))),
       ]);
 
-      if (habitsRes.data) setHabits(habitsRes.data);
-      if (tasksRes.data) setTasks(tasksRes.data);
+      setHabits(habitsSnap.docs.map(d => d.data()));
+      setTasks(tasksSnap.docs.map(d => d.data()));
     }
     fetchData();
   }, [user]);

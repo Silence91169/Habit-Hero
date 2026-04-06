@@ -3,7 +3,8 @@
 import { useState, useEffect } from 'react';
 import { Settings as SettingsIcon, User, Moon, Sun, Bell, Shield, LogOut, Award, Check, Edit2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { supabase } from '@/lib/supabase';
+import { db } from '@/firebase/firebaseConfig';
+import { doc, getDoc } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -24,9 +25,9 @@ export default function SettingsPage() {
   useEffect(() => {
     if (!user) return;
     const fetchProfile = async () => {
-      const { data } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
-      if (data) {
-        setProfile(data);
+      const snap = await getDoc(doc(db, 'profiles', user.uid));
+      if (snap.exists()) {
+        setProfile(snap.data());
       }
     };
     fetchProfile();
