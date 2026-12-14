@@ -32,7 +32,7 @@ export function Navbar() {
 
         <div className="flex items-center gap-3">
           <Avatar className="w-9 h-9 ring-2 ring-primary/20">
-            <AvatarImage src={userData?.photoURL || ''} />
+            <AvatarImage src={userData?.avatar_url || ''} />
             <AvatarFallback className="bg-primary/10 text-primary">
               <User className="w-4 h-4" />
             </AvatarFallback>

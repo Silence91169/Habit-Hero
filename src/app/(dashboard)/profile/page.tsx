@@ -30,9 +30,9 @@ export default function ProfilePage() {
     if (userData) {
       setFormData({
         username: userData.username || "",
-        date_of_birth: (userData as any).date_of_birth || "",
-        height: (userData as any).height?.toString() || "",
-        weight: (userData as any).weight?.toString() || "",
+        date_of_birth: userData.date_of_birth || "",
+        height: userData.height?.toString() || "",
+        weight: userData.weight?.toString() || "",
       });
     }
   }, [userData]);
@@ -117,7 +117,7 @@ export default function ProfilePage() {
           <div className="absolute -bottom-2 -right-2">
             <Badge variant="default" className="px-3 py-1 flex items-center gap-1">
               <Award className="h-3 w-3" />
-              Level {(userData as any).level || 1}
+              Level {userData.level || 1}
             </Badge>
           </div>
         </div>
@@ -131,7 +131,7 @@ export default function ProfilePage() {
           <div className="flex items-center justify-center md:justify-start gap-4 mt-4">
             <div className="text-center md:text-left">
               <p className="text-xs uppercase tracking-wider text-muted-foreground">Total XP</p>
-              <p className="text-xl font-medium">{(userData as any).xp || 0}</p>
+              <p className="text-xl font-medium">{userData.xp || 0}</p>
             </div>
             <div className="w-px h-8 bg-border" />
             <div className="text-center md:text-left">
@@ -238,12 +238,12 @@ export default function ProfilePage() {
             <div className="space-y-2">
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">XP Progress</span>
-                <span className="font-medium">{(userData as any).xp || 0} / {((userData as any).level || 1) * 1000}</span>
+                <span className="font-medium">{userData.xp || 0} / {(userData.level || 1) * 1000}</span>
               </div>
               <div className="h-2 w-full bg-secondary rounded-full overflow-hidden">
                 <div 
                   className="h-full bg-primary" 
-                  style={{ width: `${(((userData as any).xp || 0) % 1000) / 10}%` }}
+                  style={{ width: `${((userData.xp || 0) % 1000) / 10}%` }}
                 />
               </div>
             </div>

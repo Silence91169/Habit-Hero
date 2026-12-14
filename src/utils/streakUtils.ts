@@ -1,4 +1,4 @@
-import { isYesterday, isToday, parseISO, differenceInDays, formatDate } from './dateUtils';
+import { differenceInDays, formatDate } from './dateUtils';
 
 export interface HabitData {
   id: string;
@@ -29,7 +29,7 @@ export function calculateStreak(habit: HabitData, completionDates: string[]): { 
   today.setHours(0, 0, 0, 0);
   
   let currentStreak = 0;
-  let checkDate = new Date(today);
+  const checkDate = new Date(today);
   
   // If not completed today, we might still have a streak from yesterday (or last scheduled day)
   if (!sortedDates.includes(formatDate(checkDate))) {
@@ -66,7 +66,7 @@ export function calculateStreak(habit: HabitData, completionDates: string[]): { 
   // Recalculate best streak across all history
   let maxStreak = 0;
   let runningStreak = 0;
-  let iterDate = new Date(habit.startDate);
+  const iterDate = new Date(habit.startDate);
   iterDate.setHours(0, 0, 0, 0);
   const endIter = new Date(today);
 

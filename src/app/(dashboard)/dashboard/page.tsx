@@ -37,7 +37,6 @@ export default function DashboardPage() {
   const [profile, setProfile] = useState<Profile>({ xp: 0, level: 1 });
   const [isHabitModalOpen, setIsHabitModalOpen] = useState(false);
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
-  const [loading, setLoading] = useState(true);
   const [greeting, setGreeting] = useState('');
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [quote, setQuote] = useState<Quote | null>(null);
@@ -93,7 +92,6 @@ export default function DashboardPage() {
           createdAt: h.created_at,
         } as HabitData;
       }));
-      setLoading(false);
     });
 
     // Realtime tasks listener

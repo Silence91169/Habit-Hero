@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: habit-hero-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_FIREBASE_API_KEY: test-api-key
+      NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: demo-habit-hero.firebaseapp.com
+      NEXT_PUBLIC_FIREBASE_PROJECT_ID: demo-habit-hero
+      NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: demo-habit-hero.firebasestorage.app
+      NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: "123456789"
+      NEXT_PUBLIC_FIREBASE_APP_ID: "1:123456789:web:test"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.24.0"
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Test Firestore authorization
+        run: npm test
+      - name: Lint and build
+        run: |
+          npm run lint
+          npm run build
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high

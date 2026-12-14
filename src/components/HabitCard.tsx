@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from 'react';
-import { Check, Circle, Flame, Calendar as CalendarIcon, MoreVertical, Trash2 } from 'lucide-react';
+import { Check, Circle, Calendar as CalendarIcon, MoreVertical, Trash2 } from 'lucide-react';
 import { HabitData, isCompletedOnDate, isHabitScheduledForDate } from '@/utils/streakUtils';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 

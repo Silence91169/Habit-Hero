@@ -7,7 +7,7 @@ import { db } from '@/firebase/firebaseConfig';
 import { doc, getDoc } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { toast } from 'sonner';
 
 export default function SettingsPage() {
@@ -41,9 +41,9 @@ export default function SettingsPage() {
   useEffect(() => {
     if (userData) {
       setNewUsername(userData.username || '');
-      setDob((userData as any).date_of_birth || '');
-      setHeight((userData as any).height?.toString() || '');
-      setWeight((userData as any).weight?.toString() || '');
+      setDob(userData.date_of_birth || '');
+      setHeight(userData.height?.toString() || '');
+      setWeight(userData.weight?.toString() || '');
     }
   }, [userData]);
 
@@ -54,7 +54,7 @@ export default function SettingsPage() {
       await updateUsername(newUsername);
       setIsEditingUsername(false);
       toast.success('Username updated successfully');
-    } catch (error) {
+    } catch {
       toast.error('Failed to update username');
     } finally {
       setIsSaving(false);
@@ -70,7 +70,7 @@ export default function SettingsPage() {
         weight: weight ? parseFloat(weight) : undefined,
       });
       toast.success('Profile updated successfully');
-    } catch (error) {
+    } catch {
       toast.error('Failed to update profile');
     } finally {
       setIsSaving(false);

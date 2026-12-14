@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { Plus, Trash2, Edit2, Target } from 'lucide-react';
+import { Plus, Trash2, Target } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { db } from '@/firebase/firebaseConfig';
 import { collection, doc, addDoc, updateDoc, deleteDoc, query, where, orderBy, getDocs } from 'firebase/firestore';
