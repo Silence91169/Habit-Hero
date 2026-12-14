@@ -19,7 +19,7 @@ export function Sidebar() {
   const pathname = usePathname();
   const { logout, userData, user } = useAuth();
 
-  const displayName = userData?.username || user?.user_metadata?.username || user?.email?.split('@')[0] || 'Hero';
+  const displayName = userData?.username || user?.displayName || user?.email?.split('@')[0] || 'Hero';
   const userEmail = userData?.email || user?.email || '';
 
   return (

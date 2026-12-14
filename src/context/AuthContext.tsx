@@ -14,12 +14,17 @@ import {
 import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
 import { auth, db, googleProvider } from '@/firebase/firebaseConfig';
 
-interface UserData {
+export interface UserData {
   id: string;
   email: string | null;
   username: string;
   avatar_url: string | null;
   created_at: string;
+  date_of_birth?: string | null;
+  height?: number | null;
+  weight?: number | null;
+  xp?: number;
+  level?: number;
 }
 
 interface AuthContextType {
@@ -35,7 +40,7 @@ interface AuthContextType {
   resetPassword: (email: string) => Promise<void>;
   updateUsername: (username: string) => Promise<void>;
   updateUserPhoto: (photoURL: string) => Promise<void>;
-  updateProfile: (data: Partial<UserData & { date_of_birth?: string; height?: number; weight?: number }>) => Promise<void>;
+  updateProfile: (data: Partial<UserData>) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -136,7 +141,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUserData(prev => prev ? { ...prev, avatar_url: photoURL } : null);
   };
 
-  const updateProfile = async (data: any) => {
+  const updateProfile = async (data: Partial<UserData>) => {
     if (!user) return;
     await updateDoc(doc(db, 'profiles', user.uid), data);
     setUserData(prev => prev ? { ...prev, ...data } : null);

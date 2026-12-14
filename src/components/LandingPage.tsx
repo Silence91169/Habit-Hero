@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Flame, ArrowRight, CheckCircle2, Zap, Shield, Sparkles } from 'lucide-react';
+import { Flame, ArrowRight, CheckCircle2, Zap, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
 
@@ -13,14 +12,6 @@ const features = [
 ];
 
 export function LandingPage() {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) return null;
-
   return (
     <div className="min-h-screen bg-background selection:bg-primary/10 selection:text-primary">
       {/* Navigation */}
